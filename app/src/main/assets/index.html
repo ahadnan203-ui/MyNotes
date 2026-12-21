@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>My Notes</title>
+<style>
+  :root {
+    --bg:#F6F4FC; --surface:#FFFFFF; --surface-2:#F1EDFB; --border:#E7E1F6;
+    --text:#1B1530; --muted:#6E6689; --primary:#5B21B6; --primary-2:#7C3AED;
+    --primary-soft:#EDE9FE; --header-bg:#5B21B6;
+    --kpi-1:#EDE9FE; --kpi-1-tx:#4C1D95; --kpi-2:#DCFCE7; --kpi-2-tx:#14532D; --kpi-3:#FEF3C7; --kpi-3-tx:#92400E;
+    --qc-1:#EDE9FE; --qc-1-ic:#5B21B6; --qc-2:#F3E8FF; --qc-2-ic:#7E22CE; --qc-3:#DBEAFE; --qc-3-ic:#1D4ED8;
+    --qc-4:#CCFBF1; --qc-4-ic:#0F766E; --qc-5:#FEF3C7; --qc-5-ic:#B45309;
+    --star:#F59E0B; --danger:#DC2626; --shadow:0 6px 16px rgba(91,33,182,0.08);
+  }
+  [data-theme="dark"] {
+    --bg:#110E1F; --surface:#1B162E; --surface-2:#241E3C; --border:#2E274A;
+    --text:#F5F3FF; --muted:#A49BC4; --primary:#7C3AED; --primary-2:#8B5CF6;
+    --primary-soft:rgba(124,58,237,0.22); --header-bg:#18122B;
+    --kpi-1:#241A42; --kpi-1-tx:#DDD6FE; --kpi-2:#122E27; --kpi-2-tx:#6EE7B7; --kpi-3:#332614; --kpi-3-tx:#FCD34D;
+    --qc-1:#241A42; --qc-1-ic:#C4B5FD; --qc-2:#2D1942; --qc-2-ic:#E9D5FF; --qc-3:#142847; --qc-3-ic:#93C5FD;
+    --qc-4:#103230; --qc-4-ic:#5EEAD4; --qc-5:#362812; --qc-5-ic:#FCD34D;
+    --shadow:0 8px 20px rgba(0,0,0,0.45);
+  }
+  [data-theme="amoled"] {
+    --bg:#000000; --surface:#0C0A12; --surface-2:#16131F; --border:#272136;
+    --text:#FFFFFF; --muted:#9D95B5; --primary:#8B5CF6; --primary-2:#A78BFA;
+    --primary-soft:rgba(139,92,246,0.2); --header-bg:#000000;
+    --kpi-1:#18122B; --kpi-1-tx:#DDD6FE; --kpi-2:#0C211C; --kpi-2-tx:#6EE7B7; --kpi-3:#241B0D; --kpi-3-tx:#FCD34D;
+    --qc-1:#18122B; --qc-1-ic:#C4B5FD; --qc-2:#20122E; --qc-2-ic:#E9D5FF; --qc-3:#0D1C33; --qc-3-ic:#93C5FD;
+    --qc-4:#0B2422; --qc-4-ic:#5EEAD4; --qc-5:#241B0D; --qc-5-ic:#FCD34D; --shadow:none;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;font-family:system-ui,-apple-system,'Segoe UI','Noto Sans Bengali',sans-serif;background:var(--bg);color:var(--text);overflow:hidden;}
+  .screen{position:fixed;inset:0;display:none;flex-direction:column;background:var(--bg);overflow:hidden;}
+  .screen.active{display:flex;animation:fi .18s ease;}
+  @keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+  .drawer-back{position:fixed;inset:0;background:rgba(15,10,30,.48);opacity:0;pointer-events:none;transition:.2s;z-index:30;}
+  .drawer-back.open{opacity:1;pointer-events:auto;}
+  .drawer{position:fixed;top:0;bottom:0;left:0;width:276px;background:var(--surface);border-right:1px solid var(--border);transform:translateX(-102%);transition:transform .24s ease;z-index:35;display:flex;flex-direction:column;}
+  .drawer.open{transform:translateX(0);}
+  .d-head{background:linear-gradient(145deg,#5B21B6,#7C3AED);color:#fff;padding:30px 18px 20px;display:flex;align-items:center;gap:12px;}
+  .d-logo{width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;}
+  .d-body{flex:1;overflow-y:auto;padding:10px;}
+  .d-sec{font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);padding:10px 12px 5px;}
+  .d-item{width:100%;border:none;background:transparent;color:var(--text);display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;text-align:left;}
+  .d-item.active{background:var(--primary-soft);color:var(--primary);}
+  .d-theme{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px 8px;}
+  .dt-btn{border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:10px;padding:7px 4px;font-size:11px;font-weight:700;cursor:pointer;}
+  .dt-btn.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+  #scr-splash{background:linear-gradient(165deg,#6D28D9,#5B21B6 48%,#4C1D95);color:#fff;align-items:center;justify-content:center;text-align:center;}
+  .sp-ico{width:104px;height:104px;border-radius:28px;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;margin-bottom:18px;}
+  .sp-wave{position:absolute;bottom:0;left:0;right:0;width:100%;}
+  .spin{position:absolute;bottom:42px;width:32px;height:32px;border:3px solid #E9D5FF;border-top-color:#6D28D9;border-radius:50%;animation:sp .9s linear infinite;}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  #scr-welcome{background:linear-gradient(180deg,#F5F2FF,#FFFFFF);color:#1B1530;align-items:center;justify-content:space-between;padding:70px 26px 46px;text-align:center;}
+  .cta{width:100%;border:none;border-radius:999px;padding:14px 20px;background:linear-gradient(90deg,#5B21B6,#7C3AED);color:#fff;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 10px 22px rgba(91,33,182,.26);}
+  .home-bar{background:var(--header-bg);color:#fff;padding:16px 16px 14px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+  .home-bar .l{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;}
+  .home-bar .r{display:flex;gap:8px;}
+  .hdr-ico{width:36px;height:36px;border-radius:11px;border:none;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+  .sub-bar{padding:16px 16px 10px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+  .sub-bar .l{display:flex;align-items:center;gap:8px;}
+  .sub-bar h2{font-size:18px;font-weight:800;}
+  .back-btn{width:36px;height:36px;border-radius:10px;border:none;background:transparent;color:var(--text);font-size:19px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+  .scroll{flex:1;overflow-y:auto;padding:6px 16px 96px;}
+  .search-pill{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:11px 14px;margin:14px 0;box-shadow:var(--shadow);}
+  .search-pill input{border:none;outline:none;background:transparent;color:var(--text);font-size:14px;width:100%;}
+  .kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;}
+  .kpi{border-radius:18px;padding:14px 8px;text-align:center;cursor:pointer;box-shadow:var(--shadow);}
+  .k1{background:var(--kpi-1);color:var(--kpi-1-tx);}.k2{background:var(--kpi-2);color:var(--kpi-2-tx);}.k3{background:var(--kpi-3);color:var(--kpi-3-tx);}
+  .kpi b{font-size:21px;font-weight:800;display:block;margin-top:4px;}.kpi span{font-size:11px;font-weight:600;}
+  .sec-t{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:800;margin:8px 0 12px;}
+  .sec-t small{font-size:12px;font-weight:700;color:var(--primary-2);cursor:pointer;}
+  .qc-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:20px;text-align:center;}
+  .qc-btn{background:none;border:none;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;}
+  .qc-c{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:var(--shadow);}
+  .qc-btn span{font-size:11px;font-weight:600;color:var(--muted);}
+  .note-item{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:11px;margin-bottom:10px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);cursor:pointer;}
+  .thumb{width:56px;height:56px;border-radius:13px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;}
+  .t1{background:linear-gradient(135deg,#3B82F6,#1D4ED8);}.t2{background:linear-gradient(135deg,#F59E0B,#D97706);}
+  .t3{background:linear-gradient(135deg,#10B981,#047857);}.t4{background:linear-gradient(135deg,#8B5CF6,#5B21B6);}
+  .ni-info{flex:1;min-width:0;}.ni-info b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ni-info p{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}
+  .ni-info small{font-size:10px;color:var(--muted);display:block;margin-top:4px;}
+  .star-btn{background:none;border:none;color:var(--star);font-size:21px;cursor:pointer;}
+  .filter-row{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap;}
+  .fpill{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:6px 14px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;}
+  .fpill.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+  .ed-in{width:100%;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:14px;padding:12px 14px;font-size:16px;font-weight:700;outline:none;}
+  .fmt{display:flex;justify-content:space-around;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px;margin:10px 0;}
+  .fmt button{background:none;border:none;color:var(--text);font-size:14px;font-weight:800;padding:5px 10px;border-radius:8px;cursor:pointer;}
+  .fmt button.active{background:var(--primary-soft);color:var(--primary);}
+  .ed-area{width:100%;min-height:170px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:16px;padding:13px;font-size:14px;line-height:1.55;outline:none;resize:none;font-family:inherit;}
+  .chk-row{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13px;cursor:pointer;}
+  .chk-row.done span{text-decoration:line-through;color:var(--muted);}
+  .chk-b{width:19px;height:19px;border-radius:6px;border:2px solid var(--primary);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;}
+  .chk-row.done .chk-b{background:var(--primary);}
+  canvas#pad{width:100%;height:150px;background:#fff;border:2px dashed var(--primary-2);border-radius:14px;touch-action:none;margin-top:8px;}
+  .ed-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+  .gbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:14px;padding:11px;font-size:13px;font-weight:700;cursor:pointer;}
+  .f-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:13px 14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);cursor:pointer;}
+  .f-ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+  .card-box{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:8px 14px;margin-bottom:12px;box-shadow:var(--shadow);}
+  .s-row{display:flex;align-items:center;justify-content:space-between;padding:12px 2px;border-bottom:1px solid var(--border);cursor:pointer;}
+  .s-row:last-child{border-bottom:none;}.s-row .sl{display:flex;align-items:center;gap:11px;}
+  .s-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+  .s-row b{font-size:13.5px;display:block;}.s-row small{font-size:11px;color:var(--muted);display:block;}
+  .radio{width:19px;height:19px;border-radius:50%;border:2px solid var(--primary);display:flex;align-items:center;justify-content:center;}
+  .radio.on::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--primary);}
+  .toggle{width:42px;height:23px;border-radius:999px;background:var(--border);position:relative;transition:.2s;flex-shrink:0;}
+  .toggle::after{content:"";width:17px;height:17px;border-radius:50%;background:#fff;position:absolute;top:3px;left:3px;transition:.2s;}
+  .toggle.on{background:var(--primary);}.toggle.on::after{left:22px;}
+  .badge{font-size:9.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:#FEF3C7;color:#92400E;}
+  .media-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .m-tile{aspect-ratio:1;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;}
+  .avatar{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#6D28D9,#9333EA);color:#fff;font-size:34px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:16px auto 10px;}
+  .bnav{position:fixed;left:0;right:0;bottom:0;height:66px;background:var(--surface);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;z-index:10;}
+  .ni{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;cursor:pointer;}
+  .ni.active{color:var(--primary);}
+  .fab-m{width:54px;height:54px;border-radius:50%;border:4px solid var(--bg);background:linear-gradient(135deg,#5B21B6,#7C3AED);color:#fff;font-size:28px;display:flex;align-items:center;justify-content:center;margin:-22px auto 0;box-shadow:0 8px 20px rgba(91,33,182,.38);cursor:pointer;}
+  .pin-overlay{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;}
+  .pin-overlay.open{display:flex;}
+</style>
+</head>
+<body data-theme="light">
+<div class="drawer-back" id="dBack" onclick="closeMenu()"></div>
+<aside class="drawer" id="drawer">
+  <div class="d-head"><div class="d-logo">📝</div><div><b>My Notes</b><br><small>Write • Organize • Remember</small></div></div>
+  <div class="d-body">
+    <div class="d-sec">Workspace</div>
+    <button class="d-item active" data-d="home" onclick="go('home');closeMenu()">🏠 Home Dashboard</button>
+    <button class="d-item" data-d="search" onclick="go('search');closeMenu()">🔍 Search Notes</button>
+    <button class="d-item" data-d="folders" onclick="go('folders');closeMenu()">📁 Folders</button>
+    <button class="d-item" data-d="favorites" onclick="go('favorites');closeMenu()">⭐ Favorites</button>
+    <button class="d-item" data-d="media" onclick="go('media');closeMenu()">🖼️ Media Library</button>
+    <div class="d-sec">Account & Security</div>
+    <button class="d-item" data-d="profile" onclick="go('profile');closeMenu()">👤 My Profile</button>
+    <button class="d-item" data-d="backup" onclick="go('backup');closeMenu()">🛡️ Backup & Security</button>
+    <button class="d-item" data-d="trash" onclick="go('trash');closeMenu()">🗑️ Trash Bin</button>
+    <button class="d-item" data-d="settings" onclick="go('settings');closeMenu()">⚙️ Settings</button>
+    <div class="d-sec">Theme</div>
+    <div class="d-theme">
+      <button class="dt-btn active" id="dt-light" onclick="setTheme('light')">Light</button>
+      <button class="dt-btn" id="dt-dark" onclick="setTheme('dark')">Dark</button>
+      <button class="dt-btn" id="dt-amoled" onclick="setTheme('amoled')">AMOLED</button>
+    </div>
+  </div>
+</aside>
+
+<div class="screen active" id="scr-splash">
+  <div class="sp-ico"><span style="font-size:48px;">📝</span></div>
+  <h1 style="font-size:32px;font-weight:800;">My Notes</h1>
+  <p style="font-size:13px;opacity:.9;margin-top:6px;">Write • Organize • Remember</p>
+  <svg class="sp-wave" viewBox="0 0 390 140" fill="none"><path d="M0,40 C120,120 260,0 390,75 L390,140 L0,140 Z" fill="rgba(255,255,255,.22)"/><path d="M0,80 C150,140 250,40 390,105 L390,140 L0,140 Z" fill="#FFFFFF"/></svg>
+  <div class="spin"></div>
+</div>
+
+<div class="screen" id="scr-welcome">
+  <div><h2 style="font-size:28px;font-weight:800;color:#5B21B6;">Welcome to<br>My Notes</h2><p style="font-size:13.5px;color:#5A5175;margin-top:8px;">Your all-in-one note taking app</p></div>
+  <div style="width:190px;height:190px;border-radius:50%;background:#EDE9FE;display:flex;align-items:center;justify-content:center;font-size:80px;">📒</div>
+  <div style="width:100%;"><button class="cta" onclick="finishWelcome()">Get Started</button></div>
+</div>
+
+<div class="screen" id="scr-home">
+  <div class="home-bar">
+    <div class="l"><button class="hdr-ico" onclick="openMenu()">☰</button><span>My Notes</span></div>
+    <div class="r"><button class="hdr-ico" onclick="go('backup')">🛡️</button><button class="hdr-ico" onclick="go('settings')">⚙️</button></div>
+  </div>
+  <div class="scroll">
+    <h3 style="font-size:20px;font-weight:800;margin-top:6px;">Hello, Friend! 👋</h3>
+    <p style="font-size:12.5px;color:var(--muted);">Good to see you!</p>
+    <div class="search-pill" onclick="go('search')"><span>🔍</span><input placeholder="Search notes..." readonly /></div>
+    <div class="kpi-row">
+      <div class="kpi k1" onclick="go('search')"><b id="kNotes">0</b><span>Notes</span></div>
+      <div class="kpi k2" onclick="go('folders')"><b id="kFolders">6</b><span>Folders</span></div>
+      <div class="kpi k3" onclick="go('favorites')"><b id="kFav">0</b><span>Favorites</span></div>
+    </div>
+    <div class="sec-t"><span>Quick Create</span></div>
+    <div class="qc-row">
+      <button class="qc-btn" onclick="openNew('text')"><div class="qc-c" style="background:var(--qc-1);color:var(--qc-1-ic)">📄</div><span>Text</span></button>
+      <button class="qc-btn" onclick="toggleVoice()"><div class="qc-c" id="voiceC" style="background:var(--qc-2);color:var(--qc-2-ic)">🎙️</div><span id="voiceLbl">Voice</span></button>
+      <button class="qc-btn" onclick="document.getElementById('mediaPick').click()"><div class="qc-c" style="background:var(--qc-3);color:var(--qc-3-ic)">🖼️</div><span>Image</span></button>
+      <button class="qc-btn" onclick="openNew('check')"><div class="qc-c" style="background:var(--qc-4);color:var(--qc-4-ic)">☑️</div><span>Checklist</span></button>
+      <button class="qc-btn" onclick="openNew('draw')"><div class="qc-c" style="background:var(--qc-5);color:var(--qc-5-ic)">✏️</div><span>Draw</span></button>
+    </div>
+    <div class="sec-t"><span>Recent Notes</span><small onclick="go('search')">See All →</small></div>
+    <div id="homeRecent"></div>
+  </div>
+</div>
+
+<div class="screen" id="scr-search">
+  <div class="sub-bar"><div class="l"><button class="back-btn" onclick="go('home')">←</button><h2 id="sHdr">Search</h2></div><button class="back-btn" onclick="openMenu()">☰</button></div>
+  <div class="scroll">
+    <div class="search-pill" style="margin-top:0;"><span>🔍</span><input id="qIn" placeholder="Search notes, tags..." oninput="renderSearch()" /><button style="border:none;background:none;color:var(--muted);font-size:18px;" onclick="qIn.value='';renderSearch()">×</button></div>
+    <div class="filter-row">
+      <button class="fpill active" onclick="setF('all',this)">All</button>
+      <button class="fpill" onclick="setF('title',this)">Title</button>
+      <button class="fpill" onclick="setF('content',this)">Content</button>
+      <button class="fpill" onclick="setF('tags',this)">Tags</button>
+    </div>
+    <div id="sCnt" style="font-size:11.5px;color:var(--muted);margin-bottom:8px;"></div>
+    <div id="sList"></div>
+  </div>
+</div>
+
+<div class="screen" id="scr-editor">
+  <div class="sub-bar">
+    <div class="l"><button class="back-btn" onclick="go('home')">←</button><h2 id="edHdr">Edit Note</h2></div>
+    <div style="display:flex;gap:4px;">
+      <button class="back-btn" id="edStar" onclick="flipCurFav()" style="color:var(--star);">★</button>
+      <button class="back-btn" onclick="exportCurPdf()">📄</button>
+      <button class="back-btn" onclick="delCur()" style="color:var(--danger);">🗑</button>
+      <button class="back-btn" onclick="toastMsg('Saved ✓');go('home')" style="color:var(--primary);font-weight:800;">✓</button>
+    </div>
+  </div>
+  <div class="scroll">
+    <input class="ed-in" id="edT" placeholder="Title*" oninput="autoSave()" />
+    <div style="display:flex;gap:6px;margin-top:8px;">
+      <select id="edFolder" class="fpill" onchange="autoSave()"><option>Personal</option><option>Study Notes</option><option>Work</option><option>Ideas</option><option>Projects</option><option>Archive</option></select>
+      <input id="edTag" class="fpill" style="flex:1;" placeholder="Tags (comma)" oninput="autoSave()" />
+    </div>
+    <div class="fmt">
+      <button class="active" onclick="edTab('text',this)">B</button>
+      <button onclick="edTab('check',this)">☑</button>
+      <button onclick="edTab('draw',this)">✎</button>
+      <button onclick="exportCurTxt()">TXT</button>
+      <button onclick="exportCurPdf()">PDF</button>
+    </div>
+    <textarea class="ed-area" id="edB" placeholder="Write your note..." oninput="autoSave()"></textarea>
+    <div id="edCheck" style="display:none;margin-top:10px;">
+      <div id="chkItems"></div>
+      <div style="display:flex;gap:6px;margin-top:6px;"><input id="chkAdd" class="ed-in" style="padding:8px 12px;font-size:13px;" placeholder="Add checklist item..." /><button class="gbtn" onclick="addChk()">+</button></div>
+    </div>
+    <div id="edDraw" style="display:none;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:8px;"><b>Drawing Pad</b><span style="color:var(--primary);cursor:pointer;" onclick="clearPad()">Clear</span></div>
+      <canvas id="pad" width="340" height="150"></canvas>
+    </div>
+    <div class="ed-acts">
+      <button class="gbtn" onclick="document.getElementById('mediaPick').click()">Add Media</button>
+      <button class="gbtn" onclick="toggleVoice()">Voice Note</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="scr-media">
+  <div class="sub-bar"><div class="l"><button class="back-btn" onclick="go('home')">←</button><h2>Media Library</h2></div><button class="back-btn" onclick="openMenu()">☰</button></div>
+  <div class="scroll"><div class="media-grid" id="mediaGrid"></div><button class="cta" style="margin-top:16px;" onclick="document.getElementById('mediaPick').click()">Add Media</button></div>
+</div>
+
+<div class="screen" id="scr-folders">
+  <div class="sub-bar"><div class="l"><button class="back-btn" onclick="go('home')">←</button><h2>Folders</h2></div><button class="back-btn" onclick="addFolder()" style="color:var(--primary);font-size:24px;">+</button></div>
+  <div class="scroll" id="folderList"></div>
+</div>
+
+<div class="screen" id="scr-favorites">
+  <div class="sub-bar"><div class="l"><button class="back-btn" onclick="go('home')">←</button><h2>Favorites</h2></div><button class="back-btn" onclick="openMenu()">☰</button></div>
+  <div class="scroll" id="favList"></div>
+</div>
+
+<div class="screen" id="scr-settings">
+  <div class="sub-bar"><div class="l"><button class="back-btn" onclick="go('home')">←</button><h2>Settings</h2></div><button class="back-btn" onclick="openMenu()">☰</button></div>
+  <div class="scroll">
+    <div class="card-box">
+      <div class="s-row" onclick="setTheme('light')"><div class="sl"><span class="s-ico" style="background:var(--primary-soft)">☀</span><b>Light Mode</b></div><div class="radio on" id="r-light"></div></div>
+      <div class="s-row" onclick="setTheme('dark')"><div class="sl"><span class="s-ico" style="background:var(--primary-soft)">☾</span><b>Dark Mode</b></div><div class="radio" id="r-dark"></div></div>
+      <div class="s-row" onclick="setTheme('amoled')"><div class="sl"><span class="s-ico" style="background:var(--primary-soft)">●</span><b>AMOLED Mode</b></div><div class="radio" id="r-amoled"></div></div>
+    </div>
+    <div class="card-box">
+      <div class="s-row" onclick="togglePinLock()"><div class="sl"><span class="s-ico" style="background:#EDE9FE">🔒</span><div><b>App PIN Lock</b><small>Default PIN: 1234</small></div></div><div class="toggle" id="tPin"></div></div>
+      <div class="s-row" onclick="if(window.AndroidBridge)AndroidBridge.authFingerprint();else toastMsg('Fingerprint works in APK')"><div class="sl"><span class="s-ico" style="background:#EDE9FE">👆</span><div><b>Test Fingerprint</b><small>BiometricPrompt</small></div></div><span>›</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="scr-backup">
+  <div class="sub-bar"><div class="l"><button class="back-btn" onclick="go('home')">←</button><h2>Backup & Security</h2></div><button class="back-btn" onclick="openMenu()">☰</button></div>
+  <div class="scroll">
+    <div class="card-box">
+      <div class="s-row" onclick="exportAllJson()"><div class="sl"><span class="s-ico" style="background:#DCFCE7">💾</span><div><b>Export Backup (.json)</b><small>Save all notes to phone</small></div></div><span>›</span></div>
+      <div class="s-row" onclick="document.getElementById('restorePick').click()"><div class="sl"><span class="s-ico" style="background:#DBEAFE">📦</span><div><b>Restore Backup</b><small>Import from .json file</small></div></div><span>›</span></div>
+      <div class="s-row" onclick="toastMsg('Google Drive OAuth setup comes in v2.0')"><div class="sl"><span class="s-ico" style="background:#FEF3C7">☁️</span><div><b>Google Drive Backup</b><small>Requires OAuth setup</small></div></div><span class="badge">v2.0</span></div>
+      <div class="s-row" onclick="toastMsg('Cloud Sync setup comes in v2.0')"><div class="sl"><span class="s-ico" style="background:#E0E7FF">🔄</span><div><b>Cloud Sync</b><small>Requires Firebase setup</small></div></div><span class="badge">v2.0</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="scr-trash">
+  <div class="sub-bar"><div class="l"><button class="back-btn" onclick="go('home')">←</button><h2>Trash</h2></div><button class="back-btn" onclick="openMenu()">☰</button></div>
+  <div class="scroll"><p style="font-size:12px;color:var(--muted);text-align:center;margin-bottom:12px;">Deleted notes are kept until emptied.</p><div id="trashList"></div><button class="cta" style="margin-top:16px;" onclick="emptyTrash()">Empty Trash</button></div>
+</div>
+
+<div class="screen" id="scr-profile">
+  <div class="sub-bar"><div class="l"><button class="back-btn" onclick="go('home')">←</button><h2>My Profile</h2></div><button class="back-btn" onclick="openMenu()">☰</button></div>
+  <div class="scroll" style="text-align:center;">
+    <div class="avatar">A</div><h3 style="font-size:19px;font-weight:800;">My Local Profile</h3><p style="font-size:12px;color:var(--muted);margin-bottom:16px;">Offline Device Storage</p>
+    <div class="card-box" style="text-align:left;">
+      <div class="s-row"><div class="sl"><span class="s-ico" style="background:#DCFCE7">✅</span><div><b>Storage Mode</b><small>Saved safely offline on phone</small></div></div></div>
+      <div class="s-row" onclick="go('backup')"><div class="sl"><span class="s-ico" style="background:#DBEAFE">💾</span><div><b>Backup & Restore</b><small>Export or import JSON</small></div></div><span>›</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="bnav" id="bnav" style="display:none;">
+  <button class="ni active" data-n="home" onclick="go('home')">🏠<span>Home</span></button>
+  <button class="ni" data-n="search" onclick="go('search')">🔍<span>Search</span></button>
+  <button class="fab-m" onclick="openNew('text')">+</button>
+  <button class="ni" data-n="folders" onclick="go('folders')">📁<span>Folders</span></button>
+  <button class="ni" data-n="favorites" onclick="go('favorites')">❤️<span>Favorites</span></button>
+</div>
+
+<div class="pin-overlay" id="pinLock">
+  <h2 style="margin-bottom:8px;">My Notes Locked</h2>
+  <p style="font-size:12.5px;color:var(--muted);margin-bottom:16px;">Enter PIN (default: 1234)</p>
+  <input id="pinIn" type="password" class="ed-in" style="max-width:200px;text-align:center;" placeholder="••••" />
+  <button class="cta" style="max-width:200px;margin-top:12px;" onclick="checkPin()">Unlock</button>
+  <button class="gbtn" style="max-width:200px;width:100%;margin-top:10px;" onclick="if(window.AndroidBridge)AndroidBridge.authFingerprint()">Fingerprint</button>
+</div>
+
+<input type="file" id="mediaPick" accept="image/*,video/*,audio/*" style="display:none" onchange="onMediaPicked(this)" />
+<input type="file" id="restorePick" accept=".json" style="display:none" onchange="onRestore(this)" />
+<script>
+  const S = JSON.parse(localStorage.getItem('mynotes_store') || 'null') || {
+    welcomed:false, theme:'light', pinOn:false, pin:'1234',
+    folders:['Personal','Study Notes','Work','Ideas','Projects','Archive'],
+    media:[], trash:[],
+    notes:[
+      {id:1,title:'Study Plan',body:'Complete HSC revision and practice.',folder:'Study Notes',tags:['Study','Exam'],fav:true,date:'Today',g:'t2',e:'📚',chk:[{t:'Math Chapter 1',d:true},{t:'Physics Notes',d:false}]},
+      {id:2,title:'Travel Plan',body:"Go to Cox's Bazar with friends.",folder:'Personal',tags:['Travel','Plan'],fav:true,date:'Today',g:'t1',e:'🏖️',chk:[]},
+      {id:3,title:'My Dream',body:'Build useful apps and keep learning.',folder:'Ideas',tags:['Idea'],fav:true,date:'Today',g:'t4',e:'✨',chk:[]}
+    ]
+  };
+  let curF='all', curId='none', recOn=false, curScr='home';
+  const save = () => localStorage.setItem('mynotes_store', JSON.stringify(S));
+  const toastMsg = m => window.AndroidBridge ? AndroidBridge.showToast(m) : alert(m);
+  const openMenu = () => { drawer.classList.add('open'); dBack.classList.add('open'); };
+  const closeMenu = () => { drawer.classList.remove('open'); dBack.classList.remove('open'); };
+  window.handleBack = () => {
+    if (drawer.classList.contains('open')) { closeMenu(); return true; }
+    if (curScr !== 'home' && curScr !== 'splash' && curScr !== 'welcome') { go('home'); return true; }
+    return false;
+  };
+  function go(id){
+    curScr=id;
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById('scr-'+id).classList.add('active');
+    bnav.style.display=['splash','welcome','editor'].includes(id)?'none':'grid';
+    document.querySelectorAll('.ni').forEach(b=>b.classList.toggle('active',b.dataset.n===id));
+    document.querySelectorAll('.d-item').forEach(b=>b.classList.toggle('active',b.dataset.d===id));
+    if(id==='home')renderHome(); if(id==='search')renderSearch(); if(id==='folders')renderFolders();
+    if(id==='favorites')renderFavs(); if(id==='trash')renderTrash(); if(id==='media')renderMedia();
+  }
+  function finishWelcome(){ S.welcomed=true; save(); go('home'); }
+  function setTheme(t){
+    S.theme=t; save(); document.body.setAttribute('data-theme',t);
+    ['light','dark','amoled'].forEach(k=>{ document.getElementById('r-'+k)?.classList.toggle('on',k===t); document.getElementById('dt-'+k)?.classList.toggle('active',k===t); });
+  }
+  function togglePinLock(){ S.pinOn=!S.pinOn; save(); tPin.classList.toggle('on',S.pinOn); toastMsg(S.pinOn?'PIN Lock ON (1234)':'PIN Lock OFF'); }
+  function checkPin(){ if(pinIn.value===S.pin){ pinLock.classList.remove('open'); pinIn.value=''; } else toastMsg('Wrong PIN'); }
+  window.onBiometricOk = () => pinLock.classList.remove('open');
+  function rowHtml(n){
+    return `<div class="note-item" onclick="openNote(${n.id})"><div class="thumb ${n.g||'t4'}">${n.e||'📝'}</div><div class="ni-info"><b>${n.title}</b><p>${n.body||''}</p><small>${n.folder} • ${n.date}</small></div><button class="star-btn" onclick="event.stopPropagation();flipFav(${n.id})">${n.fav?'★':'☆'}</button></div>`;
+  }
+  function renderHome(){ kNotes.textContent=S.notes.length; kFolders.textContent=S.folders.length; kFav.textContent=S.notes.filter(n=>n.fav).length; homeRecent.innerHTML=S.notes.slice(0,5).map(rowHtml).join('')||'<p style="text-align:center;color:var(--muted);padding:20px;">No notes yet</p>'; }
+  function setF(f,b){ curF=f; document.querySelectorAll('.fpill').forEach(x=>x.classList.remove('active')); b.classList.add('active'); renderSearch(); }
+  function renderSearch(){
+    const q=(qIn.value||'').toLowerCase().trim();
+    const res=S.notes.filter(n=>!q||(curF==='title'?n.title.toLowerCase().includes(q):curF==='content'?(n.body||'').toLowerCase().includes(q):curF==='tags'?(n.tags||[]).join(' ').toLowerCase().includes(q):(n.title+' '+n.body+' '+(n.tags||[]).join(' ')+' '+n.folder).toLowerCase().includes(q)));
+    sHdr.textContent=q?'Search Results':'Search'; sCnt.textContent=q?`Found: ${res.length} results`:'';
+    sList.innerHTML=res.map(rowHtml).join('')||'<p style="text-align:center;color:var(--muted);padding:24px;">No notes found</p>';
+  }
+  function renderFolders(){
+    const cols=[['#FFEDD5','#EA580C'],['#FEF3C7','#D97706'],['#CCFBF1','#0D9488'],['#DBEAFE','#2563EB'],['#FCE7F3','#DB2777'],['#EDE9FE','#7C3AED']];
+    folderList.innerHTML=S.folders.map((f,i)=>{const c=cols[i%cols.length];const cnt=S.notes.filter(n=>n.folder===f).length;return `<div class="f-card" onclick="qIn.value='${f}';go('search')"><div class="f-ico" style="background:${c[0]};color:${c[1]}">📁</div><b style="flex:1">${f}</b><span style="color:var(--muted);font-weight:700">${cnt}</span></div>`;}).join('');
+  }
+  function addFolder(){ const nm=prompt('New folder name:'); if(nm&&!S.folders.includes(nm.trim())){ S.folders.push(nm.trim()); save(); renderFolders(); } }
+  function renderFavs(){ favList.innerHTML=S.notes.filter(n=>n.fav).map(rowHtml).join('')||'<p style="text-align:center;color:var(--muted);padding:24px;">No favorites yet</p>'; }
+  function renderTrash(){ trashList.innerHTML=S.trash.map((t,i)=>`<div class="note-item"><div class="thumb t4">🗂</div><div class="ni-info"><b>${t.title}</b><p>${t.body||''}</p></div><button class="fpill active" onclick="S.notes.unshift(S.trash.splice(${i},1)[0]);save();renderTrash();">Restore</button></div>`).join('')||'<p style="text-align:center;color:var(--muted);padding:20px;">Trash is empty</p>'; }
+  function emptyTrash(){ S.trash=[]; save(); renderTrash(); toastMsg('Trash emptied'); }
+  function flipFav(id){ const n=S.notes.find(x=>x.id===id); if(n){n.fav=!n.fav;save();renderHome();renderFavs();renderSearch();} }
+  function openNote(id){
+    const n=S.notes.find(x=>x.id===id); if(!n)return; curId=id; edHdr.textContent='Edit Note';
+    edT.value=n.title; edB.value=n.body||''; edFolder.value=n.folder||'Personal'; edTag.value=(n.tags||[]).join(', ');
+    edStar.textContent=n.fav?'★':'☆'; renderChk(n); go('editor');
+  }
+  function openNew(m){
+    const n={id:Date.now(),title:'New Note',body:'',folder:'Personal',tags:[],fav:false,date:'Just now',g:'t4',e:'📝',chk:[]};
+    S.notes.unshift(n); save(); curId=n.id; edHdr.textContent='New Note'; edT.value=''; edB.value=''; edTag.value=''; edStar.textContent='☆'; renderChk(n); go('editor');
+    if(m==='check')edTab('check'); if(m==='draw')edTab('draw');
+  }
+  function autoSave(){
+    const n=S.notes.find(x=>x.id===curId); if(!n)return;
+    n.title=edT.value||'Untitled'; n.body=edB.value; n.folder=edFolder.value;
+    n.tags=edTag.value.split(',').map(x=>x.trim()).filter(Boolean); save();
+  }
+  function flipCurFav(){ const n=S.notes.find(x=>x.id===curId); if(n){n.fav=!n.fav;edStar.textContent=n.fav?'★':'☆';save();} }
+  function delCur(){ const i=S.notes.findIndex(x=>x.id===curId); if(i>-1){S.trash.unshift(S.notes.splice(i,1)[0]);save();toastMsg('Moved to Trash');go('home');} }
+  function edTab(t,b){ edCheck.style.display=t==='check'?'block':'none'; edDraw.style.display=t==='draw'?'block':'none'; document.querySelectorAll('.fmt button').forEach(x=>x.classList.remove('active')); if(b)b.classList.add('active'); }
+  function renderChk(n){ chkItems.innerHTML=(n.chk||[]).map((c,i)=>`<div class="chk-row ${c.d?'done':''}" onclick="toggleChk(${i})"><div class="chk-b">${c.d?'✓':''}</div><span>${c.t}</span></div>`).join(''); }
+  function toggleChk(i){ const n=S.notes.find(x=>x.id===curId); if(n){n.chk[i].d=!n.chk[i].d;save();renderChk(n);} }
+  function addChk(){ const n=S.notes.find(x=>x.id===curId); const v=chkAdd.value.trim(); if(n&&v){n.chk=n.chk||[];n.chk.push({t:v,d:false});chkAdd.value='';save();renderChk(n);} }
+  function onMediaPicked(inp){ const f=inp.files[0]; if(!f)return; S.media.unshift({name:f.name,type:f.type||'file',date:'Today'}); save(); toastMsg('Added: '+f.name); }
+  function renderMedia(){ mediaGrid.innerHTML=S.media.map(m=>`<div class="m-tile t4"><span>${m.type.startsWith('image')?'🖼️':m.type.startsWith('audio')?'🎙️':'🎬'}</span><span style="padding:4px;font-size:9px;text-align:center;word-break:break-all">${m.name}</span></div>`).join('')||'<p style="grid-column:span 3;text-align:center;color:var(--muted);padding:24px;">No media added yet</p>'; }
+  function toggleVoice(){ if(!window.AndroidBridge)return toastMsg('Voice works in APK'); if(!recOn){AndroidBridge.startVoice();recOn=true;voiceLbl.textContent='Stop';}else{AndroidBridge.stopVoice();recOn=false;voiceLbl.textContent='Voice';} }
+  window.onVoiceSaved = name => { S.media.unshift({name,type:'audio/m4a',date:'Today'}); save(); };
+  function exportCurPdf(){ if(window.AndroidBridge)AndroidBridge.exportPdf(edT.value||'MyNote'); else window.print(); }
+  function exportCurTxt(){ if(window.AndroidBridge)AndroidBridge.saveBackupFile((edT.value||'note')+'.txt', edT.value+'\n\n'+edB.value); }
+  function exportAllJson(){ if(window.AndroidBridge)AndroidBridge.saveBackupFile('MyNotes_Backup.json', JSON.stringify(S)); }
+  function onRestore(inp){ const f=inp.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(d.notes){S.notes=d.notes;S.folders=d.folders||S.folders;S.trash=d.trash||[];save();go('home');toastMsg('Restored ✓');} }catch(_){toastMsg('Invalid backup file');} }; r.readAsText(f); }
+  const cv=document.getElementById('pad'), cx=cv.getContext('2d'); let dn=false; cx.strokeStyle='#5B21B6'; cx.lineWidth=3; cx.lineCap='round';
+  const pt=e=>{const r=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e;return{x:(p.clientX-r.left)*(cv.width/r.width),y:(p.clientY-r.top)*(cv.height/r.height)};};
+  cv.addEventListener('pointerdown',e=>{dn=true;const p=pt(e);cx.beginPath();cx.moveTo(p.x,p.y);});
+  cv.addEventListener('pointermove',e=>{if(!dn)return;const p=pt(e);cx.lineTo(p.x,p.y);cx.stroke();});
+  window.addEventListener('pointerup',()=>dn=false);
+  function clearPad(){ cx.clearRect(0,0,cv.width,cv.height); }
+  setTheme(S.theme||'light'); tPin.classList.toggle('on',!!S.pinOn);
+  setTimeout(()=>{ go(S.welcomed?'home':'welcome'); if(S.pinOn)pinLock.classList.add('open'); }, 1100);
+</script></body></html>
